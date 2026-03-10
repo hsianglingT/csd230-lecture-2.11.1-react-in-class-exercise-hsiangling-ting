@@ -1,6 +1,7 @@
 package csd230.seeder;
 
 import csd230.entities.*;
+import csd230.repositories.AudioBookRepository;
 import csd230.repositories.BookRepository;
 import csd230.repositories.MagazineRepository;
 import net.datafaker.Faker;
@@ -17,10 +18,12 @@ public class DataSeeder implements CommandLineRunner {
     private final BookRepository bookRepository;
     private final MagazineRepository magazineRepository;
     private final Faker faker;
+    private final AudioBookRepository audioBookRepository;
 
-    public DataSeeder(BookRepository bookRepository, MagazineRepository magazineRepository) {
+    public DataSeeder(BookRepository bookRepository, MagazineRepository magazineRepository, AudioBookRepository audioBookRepository) {
         this.bookRepository = bookRepository;
         this.magazineRepository = magazineRepository;
+        this.audioBookRepository = audioBookRepository;
         this.faker = new Faker();
     }
 
@@ -30,6 +33,7 @@ public class DataSeeder implements CommandLineRunner {
         if (bookRepository.count() == 0) {
             seedBooks();
             seedMagazines();
+            seedAudioBooks();
         }
     }
 
@@ -61,6 +65,21 @@ public class DataSeeder implements CommandLineRunner {
                     issueDate
             );
             magazineRepository.save(mag);
+        }
+    }
+
+    private void seedAudioBooks() {
+
+        System.out.println("Seeding AudioBooks...");
+        for (int i = 0; i < 5; i++) {
+            AudioBookEntity audioBook = new AudioBookEntity(
+                    faker.book().title(),                // Title
+                    faker.book().author(),           // Author
+                    faker.number().numberBetween(1, 50), // Copies
+                    faker.book().publisher() + " Audiobooks", // Using publisher as download URL placeholder
+                    faker.book().author()  // narrator
+            );
+            audioBookRepository.save(audioBook);
         }
     }
 }
